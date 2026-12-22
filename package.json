@@ -1,6 +1,6 @@
 {
   "name": "holo-farm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "HOLO Farm - quản lý trang trại, hộ chăn nuôi và trồng trọt: khu / chuồng / ruộng, giống và định mức, lứa nuôi trồng, nhật ký thức ăn, thuốc, nước, công, tăng trưởng, hao hụt, sự cố, lịch công việc, vật tư theo lô, thời gian ngưng thuốc, thu hoạch từng phần có phân loại, truy xuất lứa, chi phí trực tiếp và phân bổ, giá thành và lãi từng lứa, đơn bán, công nợ. Chạy một máy (Windows) hoặc máy chủ VPS.",
