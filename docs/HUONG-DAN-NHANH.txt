@@ -1,0 +1,62 @@
+HOLO Farm - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Farm" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     điện thoại, máy tính bảng trong trại cùng dùng thì bật truy cập qua Wi-Fi
+     (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản chủ trại, đánh dấu ô đồng ý điều khoản.
+
+2. BẮT ĐẦU
+   - Cài đặt > Trang trại: tên trại, địa chỉ, số điện thoại, mã số thuế, múi
+     giờ, đơn giá nước và giờ công mặc định, tài khoản ngân hàng, dòng cuối
+     phiếu in.
+   - Muốn thử nhanh: Cài đặt > Trang trại > Nạp dữ liệu mẫu (khi danh mục
+     trống): trại heo + rau mẫu với khu, giống có định mức, vật tư có tồn,
+     2 lứa đang nuôi trồng và 1 đơn bán.
+   - Nhân viên: tạo tài khoản cho quản lý, kỹ thuật, thủ kho, công nhân,
+     kinh doanh / thu ngân, kế toán.
+   - Khu & giống: khu / chuồng / ruộng với sức chứa (con) hoặc diện tích (m²);
+     giống với chu kỳ, giống cấp lúc mở lứa, định mức thức ăn và vật tư cả
+     chu kỳ, năng suất, hao hụt định mức, lịch công việc theo ngày tuổi.
+   - Vật tư & kho: thức ăn, thuốc, phân bón, giống, nông sản; thuốc có thời
+     gian ngưng (ngày). Nhập kho từng lô (số lô nhà cung cấp, đơn giá, hạn
+     dùng, số đã trả; phần còn lại là công nợ nhà cung cấp).
+
+3. VẬN HÀNH
+   - Lứa nuôi trồng > Mở lứa mới: giống, khu, ngày bắt đầu, số con hoặc m².
+     Định mức được chốt, giống được cấp theo lô, lịch công việc tự sinh.
+   - Hằng ngày: bấm lứa > Ghi nhật ký: thức ăn, vật tư (tự lấy lô hết hạn
+     trước, rồi nhập trước; vượt định mức ghi lý do), nước, công, cân / đo,
+     hao hụt (lý do), sự cố, chăm sóc. Ghi sai thì Hủy dòng (lý do).
+   - Lịch công việc: việc hôm nay, quá hạn; Xong hoặc Bỏ qua (lý do).
+   - Thu hoạch: sản phẩm, phân loại, sản lượng, số con xuất. Lứa còn trong
+     thời gian ngưng thuốc thì bị chặn.
+   - Chi phí & công nợ: ghi chi phí chung theo kỳ > Phân bổ cho các lứa;
+     trả nợ nhà cung cấp.
+   - Quyết toán lứa: chi phí chia vào lô thu hoạch, ra giá thành và lãi.
+   - Ca thu tiền: mở ca với tiền đầu ca.
+   - Đơn bán > Đơn mới: khách, hẹn giao, sản phẩm, phân loại, số lượng, giá.
+     Xác nhận > Xuất bán theo lô (in phiếu xuất) > Thu tiền.
+   - Truy xuất lứa: nhập mã lứa / mã lô / mã phiếu xuất để xem giống, thức
+     ăn, thuốc, nhà cung cấp và khách đã nhận.
+   - Hết ca: Ca thu tiền > nhập tiền đếm thực tế > Đóng ca.
+   - Báo cáo: hiệu quả từng lứa (hao hụt, năng suất, tiêu tốn thức ăn, giá
+     thành, lãi), chi phí, sản lượng theo phân loại; xuất Excel.
+   - Lưu ý: phần mềm chỉ ghi chép, không thay hướng dẫn của thú y, bảo vệ
+     thực vật, quy định an toàn thực phẩm và phòng chống dịch bệnh.
+
+4. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\FarmHoloAI\data (bản portable: thư mục
+     data cạnh FarmHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - Khi chuyển sang máy khác: chép nguyên thư mục data (gồm cả file secret.key).
+
+5. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# HOLO Farm chạy trên VPS: Caddy (HTTPS tự động) -> HOLO Farm. Cấu hình trong file .env cạnh file này.
+# Chạy:      docker compose up -d
+# Mã khởi tạo lần đầu:  docker compose logs app   (hoặc: cat data/setup-token.txt)
+# Cập nhật:  docker compose pull && docker compose up -d
+services:
+  app:
+    image: ${FA_IMAGE:-ghcr.io/sondv18/holo_farm}:${FA_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      FA_PUBLIC_HOSTS: ${FA_DOMAIN:?Khai báo FA_DOMAIN trong file .env}
+      # Khóa mã hóa thông tin bí mật. Giữ cố định, sao lưu riêng.
+      FA_SECRET: ${FA_SECRET:?Khai báo FA_SECRET trong file .env}
+      FA_BACKUP_DIR: /backup
+      FA_BACKUP_KEEP: ${FA_BACKUP_KEEP:-14}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data:/data
+      - ./backup:/backup
+    # Không mở cổng ra ngoài: chỉ Caddy truy cập qua mạng nội bộ Docker.
+    expose:
+      - "48410"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FA_DOMAIN: ${FA_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config

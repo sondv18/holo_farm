@@ -1,0 +1,37 @@
+{
+  "name": "holo-farm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HOLO Farm - quản lý trang trại, hộ chăn nuôi và trồng trọt: khu / chuồng / ruộng, giống và định mức, lứa nuôi trồng, nhật ký thức ăn, thuốc, nước, công, tăng trưởng, hao hụt, sự cố, lịch công việc, vật tư theo lô, thời gian ngưng thuốc, thu hoạch từng phần có phân loại, truy xuất lứa, chi phí trực tiếp và phân bổ, giá thành và lãi từng lứa, đơn bán, công nợ. Chạy một máy (Windows) hoặc máy chủ VPS.",
+  "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter @farm/web build && pnpm --filter @farm/server build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "node scripts/package.mjs",
+    "licenses": "node scripts/check-licenses.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.5.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
