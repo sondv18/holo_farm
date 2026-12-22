@@ -22,6 +22,7 @@ import * as users from '../app/users.ts';
 import * as shop from '../app/shop.ts';
 import * as shifts from '../app/shifts.ts';
 import * as reports from '../app/reports.ts';
+import * as ordersExcel from '../app/ordersExcel.ts';
 import { SESSION_COOKIE, reqLang } from './app.ts';
 import { backupOptions, createBackup, listBackups } from '../core/backup.ts';
 import { requirePerm } from '../app/perm.ts';
@@ -142,6 +143,24 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
     const file = path.basename(createBackup(ctx.db, backupOptions(ctx.opts.dataDir), 'thu-cong'));
     ctx.audit(a, 'backup.create', 'backup', file, null);
     return { ok: true, file };
+  });
+  // Excel đơn bán hằng ngày cạnh bản sao lưu (mặc định bật, giữ 5 bản)
+  app.get(`${P}/backups/orders-excel`, async (req) => {
+    requirePerm(actorOf(req), 'settings.manage');
+    return { enabled: ordersExcel.ordersExcelEnabled(ctx), keep: ordersExcel.ORDERS_EXCEL_KEEP, items: ordersExcel.listOrdersExcel(ctx) };
+  });
+  app.put(`${P}/backups/orders-excel`, async (req) => {
+    const a = actorOf(req);
+    requirePerm(a, 'settings.manage');
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    ordersExcel.setOrdersExcelEnabled(ctx, enabled);
+    ctx.audit(a, 'settings.orders_excel', 'settings', 'backupOrdersExcel', { enabled });
+    return { enabled };
+  });
+  app.get(`${P}/backups/orders-excel/:name/download`, async (req, reply) => {
+    requirePerm(actorOf(req), 'settings.manage');
+    const name = (req.params as { name: string }).name;
+    return xlsx(reply, name, ordersExcel.readOrdersExcel(ctx, name));
   });
 
   // ---------- cập nhật tức thời cho các màn hình đang mở 

@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ShopDto } from '@farm/shared';
-import { api, errMsg } from '../lib/api.ts';
+import { FileSpreadsheet, Download } from 'lucide-react';
+import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
-import { Button, Card, Field, Input, Loading, PageHeader, Tabs } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Switch, Tabs } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'appearance' | 'account';
@@ -124,6 +125,7 @@ function Shop() {
           </div>
         </Card>
         <DataTools />
+        <OrdersExcel />
       </div>
     </div>
   );
@@ -197,6 +199,61 @@ function DataTools() {
           </Button>
           <span className="text-slate-500">{t('Bản sao lưu lưu trong thư mục dữ liệu của phần mềm.')}</span>
         </div>
+      </div>
+    </Card>
+  );
+}
+
+const fileSize = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
+
+/** Excel đơn bán hằng ngày cạnh bản sao lưu: công tắc (mặc định bật), danh sách file, tải về. */
+function OrdersExcel() {
+  const qc = useQueryClient();
+  const xl = useQuery({
+    queryKey: ['orders-excel'],
+    queryFn: () => api.get<{ enabled: boolean; keep: number; items: { name: string; size: number; createdAt: number }[] }>('/backups/orders-excel'),
+  });
+  const save = async (on: boolean) => {
+    try {
+      await api.put('/backups/orders-excel', { enabled: on });
+      toast(on ? t('Đã bật xuất Excel đơn hàng hằng ngày') : t('Đã tắt xuất Excel đơn hàng hằng ngày'));
+      void qc.invalidateQueries({ queryKey: ['orders-excel'] });
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  };
+  const items = xl.data?.items ?? [];
+  return (
+    <Card title={t('Excel đơn hàng hằng ngày')}>
+      <div className="space-y-3 text-sm" data-tour="orders-excel">
+        <div className="flex items-start gap-3">
+          <Switch checked={xl.data?.enabled ?? true} disabled={!xl.data} onChange={(v) => void save(v)} label={t('Xuất Excel danh sách đơn hàng mỗi ngày')} />
+          <div>
+            <div className="font-medium">{t('Xuất Excel danh sách đơn hàng mỗi ngày')}</div>
+            <div className="text-slate-500">
+              {t('Sau mỗi ngày, tự lưu file Excel các đơn bán, dòng hàng và phiếu xuất theo lô của ngày đó cạnh bản sao lưu. Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.', { n: xl.data?.keep ?? 5 })}
+            </div>
+          </div>
+        </div>
+        {items.length > 0 ? (
+          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+            {items.map((f) => (
+              <li key={f.name} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                <span className="flex items-center gap-2 font-mono text-xs">
+                  <FileSpreadsheet size={14} className="text-emerald-600" /> {f.name}
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-slate-500">{fileSize(f.size)}</span>
+                  <Button size="sm" variant="outline" onClick={() => void download(`/backups/orders-excel/${encodeURIComponent(f.name)}/download`, f.name).catch((e) => toast(errMsg(e), 'error'))}>
+                    <Download size={14} /> {t('Tải về')}
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="text-slate-500">{t('Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có đơn thì không tạo file).')}</div>
+        )}
       </div>
     </Card>
   );

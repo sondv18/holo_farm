@@ -951,4 +951,13 @@ export const EN: Record<string, string> = {
 
   // Trang trại
   'Phần mềm chỉ ghi chép dữ liệu, không thay thế hướng dẫn của thú y, bảo vệ thực vật, khuyến nông; không bảo đảm tuân thủ quy định an toàn thực phẩm, thời gian ngưng thuốc, phòng chống dịch bệnh. Các việc đó là trách nhiệm của chủ trại.': 'The software only records data. It does not replace guidance from veterinarians, plant-protection or agricultural extension staff, and does not ensure compliance with food-safety, withdrawal-period or disease-control rules. Those remain the farm owner\'s responsibility.',
+
+  // Excel đơn hàng hằng ngày
+  'Đã bật xuất Excel đơn hàng hằng ngày': 'Daily order Excel export turned on',
+  'Đã tắt xuất Excel đơn hàng hằng ngày': 'Daily order Excel export turned off',
+  'Excel đơn hàng hằng ngày': 'Daily order Excel',
+  'Xuất Excel danh sách đơn hàng mỗi ngày': 'Export the order list to Excel every day',
+  'Sau mỗi ngày, tự lưu file Excel các đơn bán, dòng hàng và phiếu xuất theo lô của ngày đó cạnh bản sao lưu. Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.': 'After each day, an Excel file with that day\'s sales orders, order lines and lot-based delivery notes is saved next to the backups. The latest {n} files are kept. It opens in Excel or Google Sheets without this software.',
+  'Tải về': 'Download',
+  'Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có đơn thì không tạo file).': 'No files yet. A day\'s file is created after that day ends (no file is created for a day without orders).',
 };
