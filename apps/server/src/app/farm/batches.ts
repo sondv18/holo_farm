@@ -147,7 +147,16 @@ export function batchDto(ctx: AppContext, b: Row): BatchDto {
   const norms = batchNorms(ctx, b);
   const main = b.product_item_id ? 'AND item_id = ?' : '';
   const harvestMilli = ctx.db.get<Row>(`SELECT COALESCE(SUM(qty_milli), 0) AS s FROM fa_harvests WHERE batch_id = ? ${main}`, ...(b.product_item_id ? [b.id, b.product_item_id] : [b.id]))!.s as number;
-  const feedMilli = ctx.db.get<Row>("SELECT COALESCE(SUM(qty_milli), 0) AS s FROM fa_logs WHERE batch_id = ? AND kind = 'feed' AND voided_at IS NULL", b.id)!.s as number;
+  // Thức ăn theo từng loại (mỗi loại một đơn vị); chỉ cộng tổng khi mọi loại cùng đơn vị (BR-F10)
+  const feedItems = ctx.db
+    .all<Row>(
+      "SELECT l.item_id, i.name, i.unit, SUM(l.qty_milli) AS q FROM fa_logs l JOIN fa_items i ON i.id = l.item_id WHERE l.batch_id = ? AND l.kind = 'feed' AND l.voided_at IS NULL GROUP BY l.item_id, i.name, i.unit ORDER BY q DESC, i.name",
+      b.id,
+    )
+    .map((r) => ({ itemId: r.item_id as string, name: r.name as string, unit: r.unit as string, qtyMilli: r.q as number }));
+  const units = new Set(feedItems.map((x) => x.unit.trim().toLowerCase()));
+  const feedUnit = units.size === 1 ? feedItems[0]!.unit : '';
+  const feedMilli = feedItems.reduce((s, x) => s + x.qtyMilli, 0);
   const growth = ctx.db.get<Row>("SELECT qty_milli, at FROM fa_logs WHERE batch_id = ? AND kind = 'growth' AND voided_at IS NULL ORDER BY at DESC, created_at DESC LIMIT 1", b.id);
   const wd = withdrawalOf(ctx, b.id);
   const tasks = ctx.db.get<Row>("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN due_at < ? THEN 1 ELSE 0 END), 0) AS late FROM fa_tasks WHERE batch_id = ? AND status = 'open'", now, b.id)!;
@@ -175,7 +184,9 @@ export function batchDto(ctx: AppContext, b: Row): BatchDto {
     yieldPerUnitMilli: b.initial_qty > 0 ? Math.round(harvestMilli / b.initial_qty) : 0,
     yieldNormMilli: b.yield_per_unit_milli,
     feedMilli,
-    feedPerOutputMilli: harvestMilli > 0 ? Math.round((feedMilli * 1000) / harvestMilli) : 0,
+    feedUnit,
+    feedItems,
+    feedPerOutputMilli: harvestMilli > 0 && feedUnit ? Math.round((feedMilli * 1000) / harvestMilli) : 0,
     lastWeightMilli: growth?.qty_milli ?? 0,
     lastWeightAt: growth?.at ?? null,
     biomassMilli: b.kind === 'livestock' && growth ? growth.qty_milli * c.current : 0,

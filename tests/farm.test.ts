@@ -230,6 +230,29 @@ describe('Nhật ký lứa', () => {
     expect(audit.map((a) => a.action)).toContain('log.over_norm');
   });
 
+  it('BR-F10 thức ăn đã dùng hiện theo từng loại kèm đơn vị; cùng đơn vị thì cộng tổng, khác đơn vị thì không cộng', async () => {
+    const f = await makeFarm();
+    const b = await open(f, 1);
+    const cam2 = await f.c.ok<ItemDto>('POST', '/items', { code: 'CAM2', name: 'Cám B', kind: 'material', category: 'feed', unit: 'kg', stdCost: 9000 });
+    const sua = await f.c.ok<ItemDto>('POST', '/items', { code: 'SUA', name: 'Sữa bột', kind: 'material', category: 'feed', unit: 'bao', stdCost: 300000 });
+    for (const it of [cam2, sua]) await f.c.ok('POST', '/lots', { clientKey: key(), itemId: it.id, qtyMilli: 50_000, unitCost: it.stdCost });
+    const why = { reason: 'Đổi khẩu phần' };
+    expect((await log(f, b, { kind: 'feed', itemId: f.feed.id, qtyMilli: 30_000 })).statusCode).toBe(200);
+    expect((await log(f, b, { kind: 'feed', itemId: cam2.id, qtyMilli: 20_000, ...why })).statusCode).toBe(200);
+    let d = await detail(f, b);
+    expect(d.batch.feedUnit).toBe('kg');
+    expect(d.batch.feedMilli).toBe(50_000);
+    expect(d.batch.feedItems.map((x) => [x.name, x.unit, x.qtyMilli])).toEqual([
+      ['Cám', 'kg', 30_000],
+      ['Cám B', 'kg', 20_000],
+    ]);
+    expect((await log(f, b, { kind: 'feed', itemId: sua.id, qtyMilli: 2_000, ...why })).statusCode).toBe(200);
+    d = await detail(f, b);
+    expect(d.batch.feedUnit).toBe('');
+    expect(d.batch.feedPerOutputMilli).toBe(0);
+    expect(d.batch.feedItems.find((x) => x.itemId === sua.id)).toMatchObject({ unit: 'bao', qtyMilli: 2_000 });
+  });
+
   it('BR-F11 nước, công, chi phí khác tính tiền theo đơn giá (mặc định trong cài đặt)', async () => {
     const f = await makeFarm();
     const b = await open(f, 10);

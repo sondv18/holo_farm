@@ -58,6 +58,8 @@ export function farmReport(ctx: AppContext, actor: Actor, from: string, to: stri
       yieldPerUnitMilli: d.yieldPerUnitMilli,
       yieldNormMilli: d.yieldNormMilli,
       feedMilli: d.feedMilli,
+      feedUnit: d.feedUnit,
+      feedItems: d.feedItems,
       feedPerOutputMilli: d.feedPerOutputMilli,
       cost: d.cost,
     };
@@ -173,7 +175,7 @@ export async function farmReportXlsx(ctx: AppContext, actor: Actor, from: string
       m(x.harvestMilli),
       m(x.yieldPerUnitMilli),
       m(x.yieldNormMilli),
-      m(x.feedMilli),
+      x.feedUnit || !x.feedItems.length ? m(x.feedMilli) : x.feedItems.map((f) => `${m(f.qtyMilli)} ${f.unit} ${f.name}`).join('; '),
       m(x.feedPerOutputMilli),
       x.cost.direct,
       x.cost.overhead,

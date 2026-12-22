@@ -2,7 +2,7 @@
 // Chi tiết lứa: chỉ số (ngày tuổi, đang có, hao hụt, năng suất, tiêu tốn thức ăn, ngưng thuốc), nhật ký (thức ăn, vật tư,
 // nước, công, chi phí, tăng trưởng, hao hụt, sự cố, chăm sóc; hủy dòng có lý do), thu hoạch từng phần có phân loại,
 // lịch công việc, chi phí thực tế so với định mức, quyết toán / hủy lứa.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, CheckCircle2, ClipboardPen, Pencil, Printer, ShieldAlert, Wheat } from 'lucide-react';
@@ -131,7 +131,7 @@ export default function BatchDetail() {
         <Stat label={t('Đang có')} value={`${fmtNum(b.currentQty)} ${b.unit}`} hint={t('Đầu kỳ {n}', { n: fmtNum(b.initialQty) })} />
         <Stat label={t('Hao hụt')} value={`${fmtNum(b.lossRate)}%`} tone={b.lossRate > b.lossNormRate ? 'text-red-600' : ''} hint={t('Định mức {n}%', { n: fmtNum(b.lossNormRate) })} />
         <Stat label={t('Đã thu hoạch')} value={fmtMilli(b.harvestMilli)} hint={b.yieldNormMilli ? t('{a} / đơn vị, định mức {b}', { a: fmtMilli(b.yieldPerUnitMilli), b: fmtMilli(b.yieldNormMilli) }) : undefined} />
-        <Stat label={t('Thức ăn đã dùng')} value={fmtMilli(b.feedMilli)} hint={b.feedPerOutputMilli ? t('Tiêu tốn {n} / 1 đơn vị sản phẩm', { n: fmtMilli(b.feedPerOutputMilli) }) : undefined} />
+        <Stat label={t('Thức ăn đã dùng')} value={feedValue(b)} hint={feedHint(b)} />
         <Stat
           label={t('Cân / đo gần nhất')}
           value={b.lastWeightMilli ? `${fmtMilli(b.lastWeightMilli)} ${b.kind === 'livestock' ? 'kg' : 'cm'}` : '—'}
@@ -779,4 +779,18 @@ function EditModal({ b, onClose, onDone }: { b: BatchDto; onClose: () => void; o
       </div>
     </Modal>
   );
+}
+
+/** Thức ăn đã dùng: cùng đơn vị thì cộng tổng kèm đơn vị; khác đơn vị thì liệt kê từng loại. */
+const feedPart = (x: BatchDto['feedItems'][number]) => `${fmtMilli(x.qtyMilli)} ${x.unit} ${x.name}`;
+function feedValue(b: BatchDto): ReactNode {
+  if (!b.feedItems.length) return '0';
+  if (b.feedUnit) return `${fmtMilli(b.feedMilli)} ${b.feedUnit}`;
+  return <span className="block text-base leading-snug">{b.feedItems.map(feedPart).join(', ')}</span>;
+}
+function feedHint(b: BatchDto): ReactNode {
+  const parts: string[] = [];
+  if (b.feedUnit && b.feedItems.length > 1) parts.push(b.feedItems.map(feedPart).join(', '));
+  if (b.feedPerOutputMilli) parts.push(t('Tiêu tốn {n} / 1 đơn vị sản phẩm', { n: `${fmtMilli(b.feedPerOutputMilli)} ${b.feedUnit}` }));
+  return parts.length ? parts.join(' · ') : undefined;
 }

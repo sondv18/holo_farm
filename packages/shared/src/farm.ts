@@ -411,7 +411,9 @@ export interface BatchDto {
   harvestMilli: number; // tổng sản lượng thu hoạch (đơn vị sản phẩm)
   yieldPerUnitMilli: number; // sản lượng / 1 đơn vị đầu
   yieldNormMilli: number; // định mức năng suất / 1 đơn vị
-  feedMilli: number; // tổng thức ăn đã dùng
+  feedMilli: number; // tổng thức ăn đã dùng (chỉ có nghĩa khi feedUnit khác rỗng)
+  feedUnit: string; // đơn vị chung của mọi loại thức ăn đã dùng; '' = nhiều đơn vị khác nhau
+  feedItems: { itemId: string; name: string; unit: string; qtyMilli: number }[]; // thức ăn đã dùng theo từng loại, nhiều trước
   feedPerOutputMilli: number; // thức ăn / 1 đơn vị sản phẩm (hệ số tiêu tốn thức ăn ×1000)
   lastWeightMilli: number; // lần cân / đo gần nhất (bình quân)
   lastWeightAt: number | null;
@@ -746,6 +748,8 @@ export interface BatchReportRowDto {
   yieldPerUnitMilli: number;
   yieldNormMilli: number;
   feedMilli: number;
+  feedUnit: string;
+  feedItems: { itemId: string; name: string; unit: string; qtyMilli: number }[];
   feedPerOutputMilli: number;
   cost: BatchCostDto;
 }
