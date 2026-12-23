@@ -196,7 +196,10 @@ function AreaForm({ area, onClose }: { area: AreaDto | null; onClose: () => void
         <Field label={t('Ghi chú')} className="sm:col-span-2">
           <Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
         </Field>
-        <Switch checked={f.active} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={f.active} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+          <span>{t('Đang dùng')}</span>
+        </label>
       </div>
     </Modal>
   );
@@ -370,7 +373,10 @@ function BreedForm({ breed, onClose }: { breed: BreedDto | null; onClose: () => 
         <Textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
       </Field>
       <div className="mt-3">
-        <Switch checked={f.active} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={f.active} onChange={(v) => setF({ ...f, active: v })} label={t('Đang dùng')} />
+          <span>{t('Đang dùng')}</span>
+        </label>
       </div>
     </Modal>
   );
