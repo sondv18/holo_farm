@@ -19,7 +19,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("HOLO Farm")]
 [assembly: AssemblyDescription("Quan ly trang trai: lua nuoi trong, nhat ky, vat tu theo lo, thu hoach, truy xuat, gia thanh - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Farm contributors - GPL-3.0-or-later")]
-[assembly: AssemblyInformationalVersion("0.1.3")]
+[assembly: AssemblyInformationalVersion("0.1.4")]
 
 namespace FarmHoloAI
 {
