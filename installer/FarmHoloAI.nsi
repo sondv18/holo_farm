@@ -1,13 +1,13 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Farm - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.4 /DSRCDIR=..\release\FarmHoloAI /DOUTFILE=..\release\FarmHoloAI-0.1.4-Setup.exe FarmHoloAI.nsi
+; Build: makensis /DVERSION=0.1.5 /DSRCDIR=..\release\FarmHoloAI /DOUTFILE=..\release\FarmHoloAI-0.1.5-Setup.exe FarmHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !ifndef VERSION
-  !define VERSION "0.1.4"
+  !define VERSION "0.1.5"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\release\FarmHoloAI"
